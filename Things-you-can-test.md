@@ -3,7 +3,7 @@ You do not need to test every item below. These are suggested areas where feedba
 ## Installation
 
 * Does the one-line install command complete without errors?
-* Can you open Edge Studio at https://_ip_:8080?
+* Can you open Edge Studio at https://[ip]:8080?
 * Does the self-signed certificate warning behave as expected?
 * Does the first-run setup wizard load correctly?
 * Can you create a local admin PIN or password and sign in?
