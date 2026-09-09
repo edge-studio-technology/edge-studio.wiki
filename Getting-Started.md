@@ -25,8 +25,44 @@ The installer will:
 - Check that it's running as root/`sudo` on a Linux host
 - Install Docker if it isn't already present
 - Download the Edge Studio runtime bundle to `/opt/edge-studio`
+- Verify the bundle's signature before unpacking it
 - Generate a self-signed TLS certificate
 - Start the app with `docker compose up -d --build`
+
+### Optional: check the installer before running it
+
+The command above pipes a script straight into `sudo bash`. If you'd rather look before you leap,
+download a released version, check it against its published checksum, and read it first:
+
+```bash
+# 1. Download the installer at a release tag (not main)
+curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio/v0.40.0/install.sh -o install.sh
+
+# 2. Fetch that release's checksum and compare
+curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio-manifests/main/edge-studio/release/install.sh.sha256 -o install.sh.sha256
+sha256sum -c install.sh.sha256
+
+# 3. Read it, then run it
+less install.sh
+sudo bash install.sh
+```
+
+Step 2 should print `install.sh: OK`. If it prints `FAILED`, stop — don't run the script.
+
+Hardware flags work the same way here, e.g. `sudo env ENABLE_GPIO=true bash install.sh`.
+
+Two things worth knowing:
+
+- **Use a release tag, not `main`.** The checksum is published per release, so it matches the
+  installer at that tag. Checking `main` against it will fail whenever `main` has moved ahead — that's
+  expected, not a sign of tampering.
+- **This detects a modified file, not a forged one.** The checksum comes from the same project that
+  publishes the installer, so it catches corruption and casual tampering, not someone who controls
+  the project's accounts. [SECURITY.md](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md)
+  explains the limits and what would close them.
+
+This step only covers the installer itself. Everything it downloads afterwards — the runtime bundle
+and the container images — is signature-verified automatically, whichever way you install.
 
 Optional hardware support can be enabled at install time by setting an environment variable before `bash`, for example `sudo env ENABLE_GPIO=true bash`:
 
