@@ -33,9 +33,14 @@ Other ARM or x86 Linux machines may work but are not the target platform.
 
 ## Operating system
 
-- A Debian-based Linux with `apt` (for example **Raspberry Pi OS**). The installer uses `apt` to install Docker and host packages, so other distributions aren't supported.
-- **64-bit (arm64) recommended.** 32-bit (armv7) images are built but not yet tested.
-- Docker and Docker Compose are installed by the installer if missing.
+A Debian-based Linux with `apt` (for example **Raspberry Pi OS**). The installer uses `apt` to install Docker and host packages, so other distributions aren't supported. Docker and Docker Compose are installed by the installer if missing.
+
+Both 64-bit and 32-bit Raspberry Pi OS are supported:
+
+| OS | Architecture | Status |
+|---|---|---|
+| Raspberry Pi OS 64-bit | arm64 | ⬜ TBD |
+| Raspberry Pi OS 32-bit | armv7 | ⬜ TBD |
 
 ## System resources
 

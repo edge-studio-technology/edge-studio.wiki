@@ -6,7 +6,7 @@ This guide gets you from a fresh Raspberry Pi to your first proof record.
 
 ## Prerequisites
 
-- A Raspberry Pi running Raspberry Pi OS (64-bit recommended) with network and internet access
+- A Raspberry Pi running Raspberry Pi OS (64-bit or 32-bit) with network and internet access
 - SSH or terminal access to that machine
 - A modern browser on a device that can reach the Pi's local IP address
 
