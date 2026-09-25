@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wiki/edge-studio-technology/edge-studio/images/es-lockup-white.svg">
+    <img alt="Edge Studio" src="https://raw.githubusercontent.com/wiki/edge-studio-technology/edge-studio/images/es-lockup.svg" width="360">
+  </picture>
+</p>
+
 ## Welcome to the Edge Studio Docs!
 
 Edge Studio turns a Raspberry Pi into a local workbench for connecting devices, automating data, and creating verifiable proof records.
