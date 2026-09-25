@@ -1,3 +1,7 @@
+# Things you can test
+
+A checklist for beta testers. New to Edge Studio? Start with [Getting Started](Getting-Started).
+
 You do not need to test every item below. These are suggested areas where feedback is useful.
 
 ## Installation

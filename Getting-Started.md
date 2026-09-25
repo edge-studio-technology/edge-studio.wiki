@@ -6,9 +6,11 @@ This guide gets you from a fresh Raspberry Pi to your first proof record.
 
 ## Prerequisites
 
-- A Raspberry Pi (or another ARM/Linux host) with network access
+- A Raspberry Pi running Raspberry Pi OS (64-bit recommended) with network and internet access
 - SSH or terminal access to that machine
 - A modern browser on a device that can reach the Pi's local IP address
+
+See [Hardware & Requirements](Hardware-and-Requirements) for supported boards, storage, ports, and optional hardware.
 
 Docker and Docker Compose are installed automatically by the installer if they're missing.
 
@@ -27,16 +29,16 @@ The installer will:
 - Download the Edge Studio runtime bundle to `/opt/edge-studio`
 - Verify the bundle's signature before unpacking it
 - Generate a self-signed TLS certificate
-- Start the app with `docker compose up -d --build`
+- Download the signature-verified app images and start them
 
-### Optional: check the installer before running it
+### Recommended: check the installer before running it
 
 The command above pipes a script straight into `sudo bash`. If you'd rather look before you leap,
 download a released version, check it against its published checksum, and read it first:
 
 ```bash
-# 1. Download the installer at a release tag (not main)
-curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio/v0.40.0/install.sh -o install.sh
+# 1. Download the installer at the latest release tag (not main), e.g. v0.41.0
+curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio/<tag>/install.sh -o install.sh
 
 # 2. Fetch that release's checksum and compare
 curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio-manifests/main/edge-studio/release/install.sh.sha256 -o install.sh.sha256
@@ -49,12 +51,11 @@ sudo bash install.sh
 
 Step 2 should print `install.sh: OK`. If it prints `FAILED`, stop — don't run the script.
 
-Hardware flags work the same way here, e.g. `sudo env ENABLE_GPIO=true bash install.sh`.
-
 Two things worth knowing:
 
-- **Use a release tag, not `main`.** The checksum is published per release, so it matches the
-  installer at that tag. Checking `main` against it will fail whenever `main` has moved ahead — that's
+- **Use the latest release tag, not `main`.** Find it on the
+  [tags page](https://github.com/edge-studio-technology/edge-studio/tags) (skip `-dev` tags). The published checksum matches the
+  latest release's installer. Checking `main` or an older tag against it will fail — that's
   expected, not a sign of tampering.
 - **This detects a modified file, not a forged one.** The checksum comes from the same project that
   publishes the installer, so it catches corruption and casual tampering, not someone who controls
@@ -64,16 +65,25 @@ Two things worth knowing:
 This step only covers the installer itself. Everything it downloads afterwards — the runtime bundle
 and the container images — is signature-verified automatically, whichever way you install.
 
-Optional hardware support can be enabled at install time by setting an environment variable before `bash`, for example `sudo env ENABLE_GPIO=true bash`:
+### Optional hardware
+
+GPIO, camera, I2C sensors, and the built-in MQTT broker are off by default. Turn on only what you need
+after install, from **Devices → Hardware support** in the app. If something is missing on the Pi, it
+shows the setup commands to run.
+
+<details>
+<summary>Advanced: enable hardware at install time</summary>
+
+For headless or scripted installs, set flags before `bash`, e.g. `sudo env ENABLE_GPIO=true bash install.sh`:
 
 | Flag | Enables |
 |---|---|
-| `ENABLE_GPIO=true` | GPIO input devices (buttons, PIR motion sensors) |
+| `ENABLE_GPIO=true` | GPIO inputs and outputs (buttons, PIR motion sensors, LEDs) |
 | `ENABLE_CAMERA=true` | Raspberry Pi Camera capture |
 | `ENABLE_SENSORS=true` | I2C environmental sensors (BME280 / BME680) |
 | `ENABLE_MQTT_BROKER=true` | A built-in local MQTT broker |
 
-Leave these off unless you need that hardware — they're disabled by default.
+</details>
 
 ## 2. Open Edge Studio
 
@@ -101,23 +111,28 @@ There's a single local admin account (no username), so future sign-ins just need
 
 Once you're in, the sidebar covers everything you need:
 
-- **Devices** — connect HTTP services, webhooks, MQTT, GPIO, environmental sensors, and Pi Camera as inputs, capture devices, or outputs.
-- **Automation** — build workflows from triggers, data steps, logic, and actions, with a live preview of the data flowing through.
+- **Dashboard** — node and device status, wallet balance, and recent proof and read activity.
+- **Minima** — monitor your local Minima node and peers, and manage [node backups](Backup-and-Restore).
+- **Wallet** — view your balance, send and receive Minima, and see transaction history and your address book.
 - **Integritas** — stamp files or workflow data to create a proof record, and check on-chain status.
-- **Minima** — monitor your local Minima node, wallet, peers, and tokens.
+- **Devices** — connect HTTP services, webhooks, MQTT, GPIO, environmental sensors, and Pi Camera as inputs, capture devices, or outputs.
+- **Workflows** — build workflows from triggers, data steps, logic, and actions, with a live preview of the data flowing through.
 - **Diagnostics** — review device reads, workflow runs, and proof history in one place.
+- **Settings** — change your PIN or password, set up two-factor authentication, and [install updates](Updating-Edge-Studio).
 
 ## 5. Create your first proof
 
 The fastest path to a proof record with no extra hardware:
 
-1. Go to **Devices → Add device or source** and add an **HTTP JSON Source** pointing at any reachable JSON endpoint.
-2. Go to **Automation** and create a workflow: `Manual run` → `Fetch data source` → `Show preview`.
+1. Go to **Devices → Add input** and add an **HTTP JSON Source** pointing at any reachable JSON endpoint.
+2. Go to **Workflows → New workflow** and build: `Manual run` → `Fetch data source` → `Show preview`.
 3. Attach `Stamp data` to the `Fetch data source` block.
-4. Run the workflow and check **Diagnostics** — you should see the run, the fetched data, and a new Integritas proof with its UID, hash, and on-chain status.
+4. Run the workflow (**Run now**) and check **Diagnostics** — you should see the run, the fetched data, and a new Integritas proof with its UID, hash, and on-chain status.
 
 ## Next steps
 
-- Have real sensors, cameras, or an ESP32 board? See [Things you can test](Things-you-can-test) for a full list of devices and matching workflow blocks.
+- Have real sensors, cameras, or an ESP32 board? See [Hardware & Requirements](Hardware-and-Requirements) and [Things you can test](Things-you-can-test).
+- Keep your node safe: set up [Backup and Restore](Backup-and-Restore).
+- Something not working? See [Troubleshooting](Troubleshooting).
 - Want to develop locally instead of installing on a Pi? See the [README](https://github.com/edge-studio-technology/edge-studio#local-development) for native dev and full Docker dev setups.
 - Curious about what's off by default and why? See [SECURITY.md](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md).
