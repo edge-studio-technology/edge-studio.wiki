@@ -31,16 +31,17 @@ The installer will:
 - Generate a self-signed TLS certificate
 - Download the signature-verified app images and start them
 
-### Recommended: check the installer before running it
+### Recommended: check the installer first
 
-The command above pipes a script straight into `sudo bash`. If you'd rather look before you leap,
-download a released version, check it against its published checksum, and read it first:
+The one-liner above runs the script straight away. To check it before running it, use the latest
+release tag (see the [tags page](https://github.com/edge-studio-technology/edge-studio/tags); skip
+`-dev` tags):
 
 ```bash
-# 1. Download the installer at the latest release tag (not main), e.g. v0.41.0
+# 1. Download the installer at the latest release tag, e.g. v0.41.0
 curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio/<tag>/install.sh -o install.sh
 
-# 2. Fetch that release's checksum and compare
+# 2. Check it against the published checksum
 curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio-manifests/main/edge-studio/release/install.sh.sha256 -o install.sh.sha256
 sha256sum -c install.sh.sha256
 
@@ -49,21 +50,8 @@ less install.sh
 sudo bash install.sh
 ```
 
-Step 2 should print `install.sh: OK`. If it prints `FAILED`, stop — don't run the script.
-
-Two things worth knowing:
-
-- **Use the latest release tag, not `main`.** Find it on the
-  [tags page](https://github.com/edge-studio-technology/edge-studio/tags) (skip `-dev` tags). The published checksum matches the
-  latest release's installer. Checking `main` or an older tag against it will fail — that's
-  expected, not a sign of tampering.
-- **This detects a modified file, not a forged one.** The checksum comes from the same project that
-  publishes the installer, so it catches corruption and casual tampering, not someone who controls
-  the project's accounts. [SECURITY.md](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md)
-  explains the limits and what would close them.
-
-This step only covers the installer itself. Everything it downloads afterwards — the runtime bundle
-and the container images — is signature-verified automatically, whichever way you install.
+Step 2 should print `install.sh: OK`. If it prints `FAILED`, make sure you used the latest release tag.
+If it still fails, don't run the script. For what this check does and doesn't protect against, see [SECURITY.md](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md).
 
 ### Optional hardware
 

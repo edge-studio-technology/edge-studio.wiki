@@ -50,6 +50,9 @@ After a restore, the node re-syncs with the Minima network. This can take a whil
 
 ## Edge Studio backups
 
+<details>
+<summary>Advanced: back up Edge Studio's own data over SSH</summary>
+
 Edge Studio's own data lives in two places on the Pi:
 
 - `/opt/edge-studio/data`: the database, with devices, workflows, history and settings
@@ -61,12 +64,11 @@ To back up, stop the backend so the database isn't mid-write, copy both, then st
 
 ```bash
 cd /opt/edge-studio
-C="sudo docker compose -f docker-compose.yml -f docker-compose.release.yml --project-directory /opt/edge-studio"
-$C stop backend
+sudo docker compose -f docker-compose.yml -f docker-compose.release.yml stop backend
 sudo tar -czf ~/edge-studio-backup-$(date +%F).tar.gz data .env
-$C start backend
+sudo docker compose -f docker-compose.yml -f docker-compose.release.yml start backend
 ```
 
 The archive contains secrets, so store it as carefully as a Minima backup.
 
-To restore on the same or a fresh install, stop the backend, put `data` and `.env` back in `/opt/edge-studio` (keeping ownership `1000:1000` on `data`), then start the backend again.
+</details>

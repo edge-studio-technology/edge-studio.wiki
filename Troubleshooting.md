@@ -2,7 +2,7 @@
 
 Common problems and how to fix them. Most commands below run on the Pi over SSH.
 
-Several commands use Docker Compose with Edge Studio's files. To keep them short, set this once per SSH session:
+Several commands below use Docker Compose with Edge Studio's files. To keep them short, paste this line first in each SSH session. It saves the full command as `$C`:
 
 ```bash
 C="sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio"
@@ -67,7 +67,7 @@ Go to **Devices → Hardware support**. When something on the Pi is missing, it 
 
 Proofs start as pending and update once they're confirmed on-chain. This can take several minutes. Edge Studio checks for you in the background.
 
-If proofs stay pending for a long time or fail, check that Integritas Connect is still connected, and that the Pi has internet access.
+If proofs stay pending for a long time or fail, check that the **Integritas** page shows your account as **Connected**, and that the Pi has internet access.
 
 ## A workflow didn't run or failed
 

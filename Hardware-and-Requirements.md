@@ -1,24 +1,31 @@
 <!--
-  MAINTAINERS: every number on this page that isn't confirmed yet is marked with a status badge.
+  MAINTAINERS: values not confirmed yet are marked ⬜ TBD or 🟡 Estimate.
   To update with real data:
-    1. Run the commands in "How these numbers are measured" on the board you're testing.
-    2. Replace the value in the matching table cell.
-    3. Change the cell's status from ⬜ TBD / 🟡 Estimate to ✅ Measured, and add the board + date
-       to the "Measurement log" table at the bottom.
+    1. Measure on the board (steps below), on a clean install with Minima fully synced.
+    2. Replace the value in the matching table cell and mark it ✅ Measured.
+    3. Add a row to the measurement log below.
   Keep all numbers in the tables. Don't repeat them in prose, so there is only one place to edit.
+
+  HOW TO MEASURE
+  - Memory/CPU per service, idle (no workflows enabled) and under load (e.g. 5 workflows polling
+    every 6 minutes, each with Stamp data; each workflow can stamp at most 10 times an hour).
+    Take several readings a few minutes apart and record the highest:
+      sudo docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}"
+  - Whole-system memory:  free -h
+  - Disk use, right after install and again after 7 days:
+      sudo du -sh /opt/edge-studio/minima /opt/edge-studio/data
+      sudo docker system df
+  - Test both Raspberry Pi OS 64-bit (arm64) and 32-bit (armv7).
+
+  MEASUREMENT LOG (date | board/RAM | storage | OS | Edge Studio version | measured by | notes)
+  -
 -->
 
 # Hardware & Requirements
 
 What you need to run Edge Studio, and what optional hardware it can work with.
 
-> **Status of this page:** some values are still being measured. Each value is marked:
->
-> | Badge | Meaning |
-> |---|---|
-> | ✅ Measured | Confirmed on real hardware (see [Measurement log](#measurement-log)) |
-> | 🟡 Estimate | Best guess, not yet confirmed |
-> | ⬜ TBD | Not measured yet |
+> Some values are still being measured and are marked ⬜ TBD (not measured yet) or 🟡 Estimate. They'll be filled in as testing completes.
 
 ## Raspberry Pi board
 
@@ -63,7 +70,7 @@ Both 64-bit and 32-bit Raspberry Pi OS are supported:
 | `mqtt` (optional broker) | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
 | **Total** | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
 
-"Under load" means workflows running on a schedule plus Integritas stamping (see [How these numbers are measured](#how-these-numbers-are-measured)).
+"Under load" means several workflows running on a schedule with Integritas stamping.
 
 ### Storage growth over time
 
@@ -75,7 +82,7 @@ Edge Studio keeps workflow runs, device reads and proof history until you delete
 | Minima backups (up to 20 kept) | `/opt/edge-studio/minima/backups` | 0 | ⬜ TBD per backup | ⬜ TBD |
 | Edge Studio database | `/opt/edge-studio/data` | ⬜ TBD | ⬜ TBD per 1,000 workflow runs | ⬜ TBD |
 | Camera captures (kept 7 days by default) | `/opt/edge-studio/data/captures` | 0 | Depends on resolution and how often you capture | 🟡 Estimate |
-| Container logs | Docker | 0 | Capped at 30 MB per service (10 MB × 3 files) | ✅ Measured (fixed setting) |
+| Container logs | Docker | 0 | Capped at 30 MB per service | Fixed limit |
 | Container images | Docker | ⬜ TBD | Temporarily grows during updates | ⬜ TBD |
 
 ## Network
@@ -108,34 +115,3 @@ None of this is required. Turn on each type from **Devices → Hardware support*
 > ⚠️ Pi GPIO pins are 3.3 V. Never connect a GPIO pin directly to 5 V, motors, relays, or mains voltage.
 
 Wiring and step-by-step setup for each device are shown in the app when you add it. More guides will be collected under [Starter Projects](Starter-Projects).
-
-## How these numbers are measured
-
-Measure on a clean install with the Minima node fully synced.
-
-**Memory and CPU**, idle (no workflows enabled) and under load (for example, 5 workflows polling every 6 minutes, each with **Stamp data**; each workflow can stamp at most 10 times an hour):
-
-```bash
-sudo docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}"
-```
-
-Take several readings a few minutes apart and record the highest.
-
-**Whole-system memory**:
-
-```bash
-free -h
-```
-
-**Disk use**, right after install, then again after 7 days:
-
-```bash
-sudo du -sh /opt/edge-studio/minima /opt/edge-studio/data
-sudo docker system df
-```
-
-## Measurement log
-
-| Date | Board / RAM | Storage | OS | Edge Studio version | Measured by | Notes |
-|---|---|---|---|---|---|---|
-| | | | | | | |
