@@ -1,5 +1,3 @@
-# Updating Edge Studio
-
 Edge Studio checks for updates by itself and can install them from the browser. Your settings, devices, workflows, proof history and Minima node data are kept.
 
 ## Update from the app (recommended)
@@ -9,8 +7,6 @@ Edge Studio checks for updates by itself and can install them from the browser. 
 3. Click **Update now**.
 4. A progress page tracks the update. The page may briefly disconnect while the web interface restarts. This is expected; leave the page open.
 5. When it finishes, the page reports success and you're back on the new version.
-
-Only the local admin can install updates.
 
 Every update is signature-checked before anything is installed. An update that fails its checks is not applied.
 
@@ -37,6 +33,6 @@ For important setups, take a fresh **Minima node backup** first (see [Backup and
 ## If an update fails
 
 - Refresh the Software update page and check the reported status.
-- Check the logs: `edge-studio logs update-agent` (see [Command-line tool](Command-line-tool)).
+- On the Pi, open a terminal or connect over SSH, then run `sudo edge-studio logs update-agent`. This prints the update service’s latest 100 log lines using the installed [command-line tool](Command-line-tool).
 - Re-run the installer as described above.
 - Still stuck? See [Troubleshooting](Troubleshooting).

@@ -1,5 +1,3 @@
-# Command-line tool
-
 The installer adds a small `edge-studio` command on the Pi for quick checks over SSH. The browser interface is still the main way to use Edge Studio; the command-line tool is for troubleshooting.
 
 ```bash

@@ -1,5 +1,3 @@
-# Getting Started
-
 Edge Studio turns a Raspberry Pi into a local workbench for connecting devices, automating data, and creating verifiable proof records — all from a browser on your own network.
 
 This guide gets you from a fresh Raspberry Pi to your first proof record.
@@ -34,12 +32,14 @@ The installer will:
 ### Recommended: check the installer first
 
 The one-liner above runs the script straight away. To check it before running it, use the latest
-release tag (see the [tags page](https://github.com/edge-studio-technology/edge-studio/tags); skip
-`-dev` tags):
+release tag from the [tags page](https://github.com/edge-studio-technology/edge-studio/tags). Replace `<tag>` in the command below with that tag.
+
+> [!IMPORTANT]
+> Skip tags containing `-dev` for a normal installation; these are development builds.
 
 ```bash
 # 1. Download the installer at the latest release tag, e.g. v0.41.0
-curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio/<tag>/install.sh -o install.sh
+curl -fsSL "https://raw.githubusercontent.com/edge-studio-technology/edge-studio/<tag>/install.sh" -o install.sh
 
 # 2. Check it against the published checksum
 curl -fsSL https://raw.githubusercontent.com/edge-studio-technology/edge-studio-manifests/main/edge-studio/release/install.sh.sha256 -o install.sh.sha256
@@ -51,7 +51,9 @@ sudo bash install.sh
 ```
 
 Step 2 should print `install.sh: OK`. If it prints `FAILED`, make sure you used the latest release tag.
-If it still fails, don't run the script. For what this check does and doesn't protect against, see [SECURITY.md](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md).
+If it still fails, don't run the script. The checksum URL tracks the current release, so an older tag may not match.
+
+The check confirms that the downloaded script matches the published checksum. It does not independently prove that the script is trustworthy: an attacker who can replace both the script and checksum can make them match. The installer is the starting point of trust for later signature checks. See the [security policy](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md) for the installation trust model.
 
 ### Optional hardware
 
@@ -83,7 +85,8 @@ https://<pi-ip>:8080
 
 (or `https://localhost:8080` if you're on the Pi itself).
 
-Your browser will warn about the self-signed certificate — this is expected for a local install. Choose **Advanced → Continue** to proceed. Traffic is still encrypted.
+> [!WARNING]
+> Your browser will warn about the self-signed certificate. This is expected for a local install, but only continue after checking that you are connecting to your own Pi on a trusted network. Use the browser’s advanced option to proceed; the wording varies by browser. Traffic is encrypted, but a self-signed certificate does not independently prove the server’s identity. See [Advanced networking](Advanced-Networking#https-and-browser-warnings).
 
 ## 3. Complete first-run setup
 
@@ -106,16 +109,19 @@ Once you're in, the sidebar covers everything you need:
 - **Devices** — connect HTTP services, webhooks, MQTT, GPIO, environmental sensors, and Pi Camera as inputs, capture devices, or outputs.
 - **Workflows** — build workflows from triggers, data steps, logic, and actions, with a live preview of the data flowing through.
 - **Diagnostics** — review device reads, workflow runs, and proof history in one place.
-- **Settings** — change your PIN or password, set up two-factor authentication, and [install updates](Updating-Edge-Studio).
+- **Settings** — change your PIN or password, adjust app behaviour, and [install updates](Updating-Edge-Studio).
 
 ## 5. Create your first proof
 
-The fastest path to a proof record with no extra hardware:
+Create a proof from a small test file before connecting hardware or building a workflow:
 
-1. Go to **Devices → Add input** and add an **HTTP JSON Source** pointing at any reachable JSON endpoint.
-2. Go to **Workflows → New workflow** and build: `Manual run` → `Fetch data source` → `Show preview`.
-3. Attach `Stamp data` to the `Fetch data source` block.
-4. Run the workflow (**Run now**) and check **Diagnostics** — you should see the run, the fetched data, and a new Integritas proof with its UID, hash, and on-chain status.
+1. On the computer where you use the browser, save a text file named `first-proof.txt` containing `My first Edge Studio proof`.
+2. Open **Integritas** and check that your Integritas Connect account is connected. The Pi needs internet access and your account must have stamping usage available.
+3. Select **Stamp a file**, then choose your file under **Upload a local data file**.
+4. Click **Stamp file** once and wait for the result. If stamping fails, read the displayed error before trying again.
+5. Open **Diagnostics** and find the new proof in the Integritas history. Inspect its UID, hash, and proof status. A pending status means on-chain confirmation has not finished yet; see [Troubleshooting](Troubleshooting#an-integritas-proof-stays-pending) if it stays pending.
+
+Keep the original file unchanged alongside any proof you download. After this works, explore [Starter Projects](Starter-Projects) to collect and stamp device data with workflows.
 
 ## Next steps
 

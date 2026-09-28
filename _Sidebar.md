@@ -10,6 +10,9 @@
 - [Troubleshooting](Troubleshooting)
 - [Command-line tool](Command-line-tool)
 
+**Advanced**
+- [Networking](Advanced-Networking)
+
 **Build with it**
 - [Starter Projects](Starter-Projects)
 - [Things you can test](Things-you-can-test)

@@ -21,8 +21,6 @@
   -
 -->
 
-# Hardware & Requirements
-
 What you need to run Edge Studio, and what optional hardware it can work with.
 
 > Some values are still being measured and are marked ⬜ TBD (not measured yet) or 🟡 Estimate. They'll be filled in as testing completes.
@@ -36,7 +34,8 @@ What you need to run Edge Studio, and what optional hardware it can work with.
 | Raspberry Pi 3 Model B/B+ | ⬜ TBD | ⬜ TBD | |
 | Raspberry Pi Zero 2 W | ⬜ TBD | ⬜ TBD | |
 
-Other ARM or x86 Linux machines may work but are not the target platform.
+> [!NOTE]
+> Other ARM or x86 Linux machines may work but are not the target platform.
 
 ## Operating system
 
@@ -70,7 +69,8 @@ Both 64-bit and 32-bit Raspberry Pi OS are supported:
 | `mqtt` (optional broker) | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
 | **Total** | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
 
-"Under load" means several workflows running on a schedule with Integritas stamping.
+> [!NOTE]
+> "Under load" means several workflows running on a schedule with Integritas stamping. The figures above are not measured hardware guarantees.
 
 ### Storage growth over time
 
@@ -91,13 +91,14 @@ Edge Studio keeps workflow runs, device reads and proof history until you delete
 - **Internet access** for the Minima node, Integritas stamping, and software updates.
 - A browser on a device that can reach the Pi.
 
-| Port | Used for | Open by default |
+| Port | Used for | Published on the Pi by default |
 |---|---|---|
 | `8080` (HTTPS) | Edge Studio web interface | Yes |
 | `9003` | Minima peer-to-peer network | Yes |
 | `1883` | Built-in MQTT broker | No, only if you turn it on |
 
-Edge Studio is built for a trusted local network. Don't forward these ports to the internet; see [SECURITY.md](https://github.com/edge-studio-technology/edge-studio/blob/main/SECURITY.md).
+> [!WARNING]
+> Use Edge Studio on a trusted local network. Do not forward its web interface or MQTT broker to the internet. Publishing a port on the Pi does not configure port forwarding on your router. See [Advanced networking](Advanced-Networking) for port access, Minima peer traffic, and HTTPS guidance.
 
 ## Optional hardware
 
@@ -112,6 +113,7 @@ None of this is required. Turn on each type from **Devices → Hardware support*
 | LED | GPIO output | GPIO | Use a 220–330 Ω resistor in series |
 | ESP32 or other MQTT devices | Wi-Fi / MQTT | MQTT broker (optional) | Or use your own MQTT broker |
 
-> ⚠️ Pi GPIO pins are 3.3 V. Never connect a GPIO pin directly to 5 V, motors, relays, or mains voltage.
+> [!WARNING]
+> Pi GPIO pins are 3.3 V. Never connect a GPIO pin directly to 5 V, motors, relays, or mains voltage.
 
 Wiring and step-by-step setup for each device are shown in the app when you add it. More guides will be collected under [Starter Projects](Starter-Projects).

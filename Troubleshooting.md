@@ -1,17 +1,11 @@
-# Troubleshooting
-
 Common problems and how to fix them. Most commands below run on the Pi over SSH.
 
-Several commands below use Docker Compose with Edge Studio's files. To keep them short, paste this line first in each SSH session. It saves the full command as `$C`:
-
-```bash
-C="sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio"
-```
+The commands assume the default installation at `/opt/edge-studio`. `edge-studio` is the installed CLI; `sudo docker compose` manages its containers. Copy each complete command into the Pi’s terminal.
 
 ## Checking what's running
 
 ```bash
-$C ps                # list services and their state
+sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio ps                # list services and their state
 edge-studio doctor   # does the backend answer?
 sudo edge-studio logs backend
 ```
@@ -21,19 +15,20 @@ sudo edge-studio logs backend
 - Use **`https://`**, not `http://`: `https://<pi-ip>:8080`.
 - Check the Pi's IP address with `hostname -I`.
 - Make sure your computer is on the same network as the Pi.
-- Check the services are running with `$C ps`. If they aren't, start them with `$C up -d`.
+- Use [Checking what’s running](#checking-whats-running) to inspect service status. For stopped services, use the [start command](#start-stop-or-restart-edge-studio).
 - Right after a reboot or install, give it a minute or two to start.
 
 ## My browser warns that the connection isn't private
 
-This is expected. Edge Studio uses a self-signed certificate for local installs. Choose **Advanced → Continue** (the wording varies by browser). Traffic is still encrypted.
+> [!WARNING]
+> Your browser will warn about the self-signed certificate. This is expected for a local install, but only continue after checking that you are connecting to your own Pi on a trusted network. Use the browser’s advanced option to proceed; the wording varies by browser. Traffic is encrypted, but a self-signed certificate does not independently prove the server’s identity. See [Advanced networking](Advanced-Networking#https-and-browser-warnings).
 
 ## "Backend health error: HTTP 502"
 
 The web interface is up but can't reach the backend. Check the backend logs:
 
 ```bash
-$C logs --tail=100 backend
+sudo edge-studio logs backend
 ```
 
 If you see `SqliteError: unable to open database file`, fix the data folder permissions:
@@ -42,7 +37,7 @@ If you see `SqliteError: unable to open database file`, fix the data folder perm
 sudo mkdir -p /opt/edge-studio/data
 sudo chown -R 1000:1000 /opt/edge-studio/data
 sudo chmod 700 /opt/edge-studio/data
-$C restart backend
+sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio restart backend
 ```
 
 ## Minima isn't syncing or looks stuck
@@ -87,13 +82,25 @@ This clears the local account, sessions, and Integritas Connect link. Your devic
 
 ## Start, stop or restart Edge Studio
 
+Stop the services:
+
 ```bash
-$C stop       # stop all services
-$C up -d      # start all services
-$C restart    # restart all services
+sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio stop
 ```
 
-Edge Studio starts by itself when the Pi boots, unless you stopped it with `stop`. In that case start it again with `up -d`.
+Start existing stopped services:
+
+```bash
+sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio start
+```
+
+Restart running services:
+
+```bash
+sudo docker compose -f /opt/edge-studio/docker-compose.yml -f /opt/edge-studio/docker-compose.release.yml --project-directory /opt/edge-studio restart
+```
+
+Edge Studio starts by itself when the Pi boots, unless you stopped it with `stop`. In that case use the start command above. These commands operate on existing containers. If containers are missing, re-run the installer so it includes the installation’s hardware configuration.
 
 ## Reset data
 

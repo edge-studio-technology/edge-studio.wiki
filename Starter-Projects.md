@@ -1,5 +1,3 @@
-# Starter Projects
-
 Guided, ready-to-follow starter projects are on the roadmap ("Guided starter projects," coming after the current workflow-building improvements). This page will collect device guides, recipes, and first workflows for common Raspberry Pi, MQTT, GPIO, camera, and sensor setups — each one ending in a stamped Integritas proof.
 
 Nothing is published here yet. In the meantime:
