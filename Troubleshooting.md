@@ -1,6 +1,6 @@
 Common problems and how to fix them. Most commands below run on the Pi over SSH.
 
-The commands assume the default installation at `/opt/edge-studio`. `edge-studio` is the installed CLI; `sudo docker compose` manages its containers. Copy each complete command into the Pi’s terminal.
+The commands assume the default installation at `/opt/edge-studio`. The installer adds an `edge-studio` command on the Pi for troubleshooting; you do not need to install it separately. `sudo docker compose` manages the app’s containers. Copy each complete command into the Pi’s terminal.
 
 ## Checking what's running
 

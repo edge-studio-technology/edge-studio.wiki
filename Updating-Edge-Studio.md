@@ -33,6 +33,6 @@ For important setups, take a fresh **Minima node backup** first (see [Backup and
 ## If an update fails
 
 - Refresh the Software update page and check the reported status.
-- On the Pi, open a terminal or connect over SSH, then run `sudo edge-studio logs update-agent`. This prints the update service’s latest 100 log lines using the installed [command-line tool](Command-line-tool).
+- On the Pi, open a terminal or connect over SSH, then run `sudo edge-studio logs update-agent`. This prints the update service’s latest 100 log lines using the `edge-studio` command added by the installer (see [Command-line tool](Command-line-tool)).
 - Re-run the installer as described above.
 - Still stuck? See [Troubleshooting](Troubleshooting).
