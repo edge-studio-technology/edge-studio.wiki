@@ -68,7 +68,7 @@ If proofs stay pending for a long time or fail, check that the **Integritas** pa
 
 - Open **Diagnostics** to see each run, its blocks, and any error details.
 - Check the workflow is **enabled**.
-- Workflows that send payments, control a device, capture from the camera, or stamp data can run at most **10 times in any rolling hour**. Past that limit the run is blocked, and the error shows when the next run is allowed. For example, a workflow that stamps data every minute only gets 10 stamps an hour; schedule it every 6 minutes or more instead.
+- Workflows that send payments, control a device, capture from the camera, or stamp data can run at most **1,000 times in any rolling hour**. Past that limit the run is blocked, and the error shows when the next run is allowed. For example, a workflow that stamps data every 3 seconds hits the limit within the hour; every 4 seconds or slower stays under it.
 
 ## I forgot my PIN or password
 

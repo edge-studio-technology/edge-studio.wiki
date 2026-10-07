@@ -7,18 +7,18 @@
   Keep all numbers in the tables. Don't repeat them in prose, so there is only one place to edit.
 
   HOW TO MEASURE
-  - Memory/CPU per service, idle (no workflows enabled) and under load (e.g. 5 workflows polling
-    every 6 minutes, each with Stamp data; each workflow can stamp at most 10 times an hour).
-    Take several readings a few minutes apart and record the highest:
-      sudo docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}"
-  - Whole-system memory:  free -h
-  - Disk use, right after install and again after 7 days:
-      sudo du -sh /opt/edge-studio/minima /opt/edge-studio/data
-      sudo docker system df
+  - Use the scripts in scripts/dev/benchmark/ in the repo (see the README there). They sample
+    CPU and memory (PSS) per container and host service by cgroup, whole-Pi memory, disk I/O,
+    and folder/image sizes. They also time start-up and drive workflow load through the API.
+  - Don't use `docker stats` for memory: Raspberry Pi OS boots with cgroup_disable=memory,
+    so it shows 0 for every container.
+  - Idle = no workflows enabled. Under load = the `typical` and `stress` profiles in load.py.
+  - Tables show the mean for CPU and the highest reading for RAM, rounded up.
+  - Disk use: right after install, and again after 7 days.
   - Test both Raspberry Pi OS 64-bit (arm64) and 32-bit (armv7).
 
   MEASUREMENT LOG (date | board/RAM | storage | OS | Edge Studio version | measured by | notes)
-  -
+  - 2026-10-07 | Pi 5 / 4 GB | microSD | Raspberry Pi OS 64-bit (Debian 13 trixie) | v0.42.2 | benchmark scripts | idle 1 h, Minima synced, no workflows enabled
 -->
 
 What you need to run Edge Studio, and what optional hardware it can work with.
@@ -29,7 +29,7 @@ What you need to run Edge Studio, and what optional hardware it can work with.
 
 | Board | RAM | Status | Notes |
 |---|---|---|---|
-| Raspberry Pi 5 | ⬜ TBD | ⬜ TBD | |
+| Raspberry Pi 5 | 4 GB | ✅ Measured (idle) | Idle measured on microSD. Load tests in progress. |
 | Raspberry Pi 4 Model B | ⬜ TBD | ⬜ TBD | |
 | Raspberry Pi 3 Model B/B+ | ⬜ TBD | ⬜ TBD | |
 | Raspberry Pi Zero 2 W | ⬜ TBD | ⬜ TBD | |
@@ -45,7 +45,7 @@ Both 64-bit and 32-bit Raspberry Pi OS are supported:
 
 | OS | Architecture | Status |
 |---|---|---|
-| Raspberry Pi OS 64-bit | arm64 | ⬜ TBD |
+| Raspberry Pi OS 64-bit | arm64 | ✅ Tested (Debian 13 trixie) |
 | Raspberry Pi OS 32-bit | armv7 | ⬜ TBD |
 
 ## System resources
@@ -62,15 +62,21 @@ Both 64-bit and 32-bit Raspberry Pi OS are supported:
 
 | Service | RAM idle | RAM under load | CPU idle | CPU under load | Status |
 |---|---|---|---|---|---|
-| `minima` (blockchain node) | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
-| `backend` | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
-| `frontend` | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
-| `update-agent` | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
-| `mqtt` (optional broker) | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
-| **Total** | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD | ⬜ TBD |
+| `minima` (blockchain node) | 600 MB | ⬜ TBD | 1.1 cores | ⬜ TBD | ✅ Measured (idle) |
+| `backend` | 150 MB | ⬜ TBD | 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
+| `frontend` | 20 MB | ⬜ TBD | < 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
+| `update-agent` | 100 MB | ⬜ TBD | < 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
+| Host agent (system service) | 20 MB | ⬜ TBD | < 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
+| `mqtt` (optional broker) | Not measured | Not measured | Not measured | Not measured | Off by default |
+| **Edge Studio total** | 860 MB | ⬜ TBD | 1.1 cores | ⬜ TBD | ✅ Measured (idle) |
+| Docker engine | 360 MB | ⬜ TBD | 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
+| **Whole Pi, including the OS** | 1.4 GB | ⬜ TBD | 1.1 cores | ⬜ TBD | ✅ Measured (idle) |
 
 > [!NOTE]
-> "Under load" means several workflows running on a schedule with Integritas stamping. The figures above are not measured hardware guarantees.
+> Measured on a Raspberry Pi 5 (4 GB) running Edge Studio v0.42.2 with the Minima node synced. RAM is the highest reading and CPU the average. 1 core means one CPU core fully busy; a Pi 4 or Pi 5 has 4. "Idle" means no workflows enabled. "Under load" means several workflows running on a schedule with Integritas stamping. The figures above are not hardware guarantees.
+
+> [!NOTE]
+> In v0.42.2 the Minima node keeps about one CPU core busy even when nothing is happening. This is a known issue and is expected to drop in a later release.
 
 ### Storage growth over time
 
@@ -78,12 +84,12 @@ Edge Studio keeps workflow runs, device reads and proof history until you delete
 
 | What | Location on the Pi | Size after install | Growth | Status |
 |---|---|---|---|---|
-| Minima node data | `/opt/edge-studio/minima` | ⬜ TBD | ⬜ TBD per week | ⬜ TBD |
+| Minima node data | `/opt/edge-studio/minima` | 1.1 GB once synced | ⬜ TBD per week | ✅ Measured (size) |
 | Minima backups (up to 20 kept) | `/opt/edge-studio/minima/backups` | 0 | ⬜ TBD per backup | ⬜ TBD |
-| Edge Studio database | `/opt/edge-studio/data` | ⬜ TBD | ⬜ TBD per 1,000 workflow runs | ⬜ TBD |
+| Edge Studio database | `/opt/edge-studio/data` | 3 MB | ⬜ TBD per 1,000 workflow runs | ✅ Measured (size) |
 | Camera captures (kept 7 days by default) | `/opt/edge-studio/data/captures` | 0 | Depends on resolution and how often you capture | 🟡 Estimate |
 | Container logs | Docker | 0 | Capped at 30 MB per service | Fixed limit |
-| Container images | Docker | ⬜ TBD | Temporarily grows during updates | ⬜ TBD |
+| Container images | Docker | 1.7 GB on disk (about 430 MB download) | Temporarily grows during updates | ✅ Measured |
 
 ## Network
 
