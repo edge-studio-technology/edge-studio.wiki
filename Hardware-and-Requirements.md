@@ -19,6 +19,8 @@
 
   MEASUREMENT LOG (date | board/RAM | storage | OS | Edge Studio version | measured by | notes)
   - 2026-10-07 | Pi 5 / 4 GB | microSD | Raspberry Pi OS 64-bit (Debian 13 trixie) | v0.42.2 | benchmark scripts | idle 1 h, Minima synced, no workflows enabled
+  - 2026-10-07 | Pi 5 / 4 GB | microSD | Raspberry Pi OS 64-bit (Debian 13 trixie) | v0.42.2 | benchmark scripts | load.py typical 1 h (1,028 runs) and stress 1 h (18,590 runs); 5x compose restart; 2x reboot
+  - Under-load RAM for backend uses the idle reading after the database grew to 330 MB (236 MB), which is higher than during the load runs.
 -->
 
 What you need to run Edge Studio, and what optional hardware it can work with.
@@ -29,7 +31,7 @@ What you need to run Edge Studio, and what optional hardware it can work with.
 
 | Board | RAM | Status | Notes |
 |---|---|---|---|
-| Raspberry Pi 5 | 4 GB | ✅ Measured (idle) | Idle measured on microSD. Load tests in progress. |
+| Raspberry Pi 5 | 4 GB | ✅ Measured | Idle, load, start-up and reboot measured on microSD. |
 | Raspberry Pi 4 Model B | ⬜ TBD | ⬜ TBD | |
 | Raspberry Pi 3 Model B/B+ | ⬜ TBD | ⬜ TBD | |
 | Raspberry Pi Zero 2 W | ⬜ TBD | ⬜ TBD | |
@@ -52,28 +54,31 @@ Both 64-bit and 32-bit Raspberry Pi OS are supported:
 
 | Resource | Minimum | Recommended | Status |
 |---|---|---|---|
-| RAM | ⬜ TBD | ⬜ TBD | ⬜ TBD |
-| Free storage at install | ⬜ TBD | ⬜ TBD | ⬜ TBD |
+| RAM | 4 GB | 4 GB or more | ✅ Measured on Pi 5 (4 GB) |
+| Free storage at install | 8 GB | 32 GB or more | 🟡 Estimate from measured sizes |
 | Storage type | microSD | SSD over USB 3 or NVMe | 🟡 Estimate |
-| CPU | ⬜ TBD | ⬜ TBD | ⬜ TBD |
+| CPU | ⬜ TBD (Pi 4 not tested yet) | Raspberry Pi 5 | ✅ Measured on Pi 5 |
 | Power supply | Official Pi PSU for your board | Official Pi PSU for your board | 🟡 Estimate |
+
+> [!NOTE]
+> The whole Pi never used more than 1.4 GB of RAM in testing, so a 2 GB board may work but hasn't been tested. Edge Studio takes about 3 GB of storage right after install (container images and the synced Minima node). Updates need room for new images, and history grows over time; see [Storage growth over time](#storage-growth-over-time).
 
 ### Memory and CPU per service
 
 | Service | RAM idle | RAM under load | CPU idle | CPU under load | Status |
 |---|---|---|---|---|---|
-| `minima` (blockchain node) | 600 MB | ⬜ TBD | 1.1 cores | ⬜ TBD | ✅ Measured (idle) |
-| `backend` | 150 MB | ⬜ TBD | 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
-| `frontend` | 20 MB | ⬜ TBD | < 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
-| `update-agent` | 100 MB | ⬜ TBD | < 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
-| Host agent (system service) | 20 MB | ⬜ TBD | < 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
+| `minima` (blockchain node) | 600 MB | 470 MB | 1.1 cores | 1.1 cores | ✅ Measured |
+| `backend` | 150 MB | 240 MB | 0.01 cores | 0.04 cores | ✅ Measured |
+| `frontend` | 20 MB | 20 MB | < 0.01 cores | 0.02 cores | ✅ Measured |
+| `update-agent` | 100 MB | 100 MB | < 0.01 cores | < 0.01 cores | ✅ Measured |
+| Host agent (system service) | 20 MB | 20 MB | < 0.01 cores | < 0.01 cores | ✅ Measured |
 | `mqtt` (optional broker) | Not measured | Not measured | Not measured | Not measured | Off by default |
-| **Edge Studio total** | 860 MB | ⬜ TBD | 1.1 cores | ⬜ TBD | ✅ Measured (idle) |
-| Docker engine | 360 MB | ⬜ TBD | 0.01 cores | ⬜ TBD | ✅ Measured (idle) |
-| **Whole Pi, including the OS** | 1.4 GB | ⬜ TBD | 1.1 cores | ⬜ TBD | ✅ Measured (idle) |
+| **Edge Studio total** | 860 MB | 790 MB | 1.1 cores | 1.2 cores | ✅ Measured |
+| Docker engine | 360 MB | 370 MB | 0.01 cores | 0.01 cores | ✅ Measured |
+| **Whole Pi, including the OS** | 1.4 GB | 1.3 GB | 1.1 cores | 1.2 cores | ✅ Measured |
 
 > [!NOTE]
-> Measured on a Raspberry Pi 5 (4 GB) running Edge Studio v0.42.2 with the Minima node synced. RAM is the highest reading and CPU the average. 1 core means one CPU core fully busy; a Pi 4 or Pi 5 has 4. "Idle" means no workflows enabled. "Under load" means several workflows running on a schedule with Integritas stamping. The figures above are not hardware guarantees.
+> Measured on a Raspberry Pi 5 (4 GB) running Edge Studio v0.42.2 with the Minima node synced. RAM is the highest reading and CPU the average. 1 core means one CPU core fully busy; a Pi 4 or Pi 5 has 4. "Idle" means no workflows enabled. "Under load" is the higher of two 1-hour tests: 5 workflows stamping data every minute plus 2 webhook devices (about 1,000 runs an hour), and 10 workflows stamping every 15 seconds plus 5 webhook devices posting every second (about 18,600 runs an hour). The figures above are not hardware guarantees.
 
 > [!NOTE]
 > In v0.42.2 the Minima node keeps about one CPU core busy even when nothing is happening. This is a known issue and is expected to drop in a later release.
@@ -86,10 +91,23 @@ Edge Studio keeps workflow runs, device reads and proof history until you delete
 |---|---|---|---|---|
 | Minima node data | `/opt/edge-studio/minima` | 1.1 GB once synced | ⬜ TBD per week | ✅ Measured (size) |
 | Minima backups (up to 20 kept) | `/opt/edge-studio/minima/backups` | 0 | ⬜ TBD per backup | ⬜ TBD |
-| Edge Studio database | `/opt/edge-studio/data` | 3 MB | ⬜ TBD per 1,000 workflow runs | ✅ Measured (size) |
+| Edge Studio database | `/opt/edge-studio/data` | 3 MB | About 12 MB per 1,000 workflow runs with stamping | ✅ Measured |
 | Camera captures (kept 7 days by default) | `/opt/edge-studio/data/captures` | 0 | Depends on resolution and how often you capture | 🟡 Estimate |
 | Container logs | Docker | 0 | Capped at 30 MB per service | Fixed limit |
 | Container images | Docker | 1.7 GB on disk (about 430 MB download) | Temporarily grows during updates | ✅ Measured |
+
+> [!WARNING]
+> There is no automatic clean-up of workflow history yet. For example, 5 workflows that stamp data every minute add about 85 MB a day. Choose a schedule no more frequent than you need, and use a larger card or an SSD for busy workflows.
+
+### Start-up time
+
+| Event | Web interface ready | Minima node answering | Status |
+|---|---|---|---|
+| After rebooting the Pi | About 35 s | About 40 s | ✅ Measured |
+| After restarting the services | About 3 s | About 8 s | ✅ Measured |
+
+> [!NOTE]
+> Times are from the reboot or restart command, with the Minima node already synced. A brand-new node, or one that was off for a long time, needs extra time to catch up with the network.
 
 ## Network
 
