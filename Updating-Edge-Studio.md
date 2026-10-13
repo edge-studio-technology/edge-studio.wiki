@@ -26,6 +26,12 @@ The installer keeps:
 
 Services restart during the reinstall, so Edge Studio is unavailable for a few minutes.
 
+## Going back to an older version
+
+Updates only move forward: the app never installs a version older than the one you have. Going back means re-running the installer for an older release yourself, and that isn't supported.
+
+Newer versions store your sign-in PIN or password in a newer format, which they switch to the next time you sign in. Older versions can't read that format. If you reinstall an older version after signing in on a newer one, you won't be able to sign in.
+
 ## Before a big update
 
 For important setups, take a fresh **Minima node backup** first (see [Backup and Restore](Backup-and-Restore)).
