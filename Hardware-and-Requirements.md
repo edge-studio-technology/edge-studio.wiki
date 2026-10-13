@@ -51,6 +51,9 @@ Both 64-bit and 32-bit Raspberry Pi OS are supported:
 | Raspberry Pi OS 64-bit | arm64 | Tested (Debian 13 trixie) |
 | Raspberry Pi OS 32-bit | armv7 | TBD |
 
+> [!IMPORTANT]
+> 32-bit Raspberry Pi OS (armv7) is supported until April 2027. Use 64-bit Raspberry Pi OS for new installs.
+
 ## System resources
 
 | Resource | Minimum | Recommended | Status |
